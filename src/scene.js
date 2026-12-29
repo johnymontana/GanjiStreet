@@ -171,7 +171,7 @@ export class View {
     const sun = new THREE.DirectionalLight(0xfff0dc, 2.6);
     sun.position.set(9, 26, 13);
     sun.castShadow = true;
-    sun.shadow.mapSize.set(2048, 2048);
+    sun.shadow.mapSize.setScalar(matchMedia('(pointer:coarse)').matches ? 1024 : 2048);
     Object.assign(sun.shadow.camera, { left: -13, right: 13, top: 20, bottom: -13, near: 1, far: 60 });
     sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.03;
     this.scene.add(sun);
@@ -201,26 +201,44 @@ export class View {
     this.look = new THREE.Vector3(0, 3.6, 0); this.dist = 26; this.shake = 0;
     this.ray = new THREE.Raycaster();
     this.hue = new THREE.Color();
+    this.inset = { top: 0, bottom: 0 };
+    this.density = Math.min(devicePixelRatio, 2); this.pace = 16; this.settle = 0;
     this.resize();
-    addEventListener('resize', () => this.resize());
+    this.watch = new ResizeObserver(() => this.resize());
+    this.watch.observe(canvas);
   }
 
   resize() {
-    const w = innerWidth, h = innerHeight;
-    this.renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    const w = this.w = this.canvas.clientWidth || innerWidth, h = this.h = this.canvas.clientHeight || innerHeight;
+    this.renderer.setPixelRatio(this.density);
     this.renderer.setSize(w, h, false);
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
   }
 
+  // Slow phone? Draw fewer pixels until the frame rate holds.
+  adapt(ms) {
+    if (ms > 200) return;                       // a pause, not a slow frame
+    this.pace += (ms - this.pace) * 0.04;
+    this.settle += ms;
+    if (this.settle < 2500 || this.pace < 23 || this.density <= 1) return;
+    this.density = Math.max(1, this.density - 0.35);
+    this.settle = 0; this.pace = 16;
+    this.resize();
+  }
+
   // Move the camera towards a framing that shows `tall` x `wide` units around `at`.
-  frame(at, tall, wide, dt, hold) {
+  frame(at, tall, wide, inset, dt, hold) {
     const half = Math.tan((this.camera.fov * Math.PI) / 360);
-    const want = Math.max(tall / 2 / half, wide / 2 / half / this.camera.aspect) * this.zoom + 1.5;
+    const want = Math.max((tall * this.h) / (this.h - inset.top - inset.bottom) / 2 / half, wide / 2 / half / this.camera.aspect) * this.zoom + 1.5;
     if (!hold) {
       const k = 1 - Math.exp(-dt * 4.5);
       this.look.lerp(at, k);
       this.dist += (want - this.dist) * k;
+      // Centre the action in the space the buttons and score leave free.
+      this.inset.top += (inset.top - this.inset.top) * k;
+      this.inset.bottom += (inset.bottom - this.inset.bottom) * k;
+      this.camera.setViewOffset(this.w, this.h, 0, (this.inset.bottom - this.inset.top) / 2, this.w, this.h);
     }
     this.shake = Math.max(0, this.shake - dt * 1.4);
     const j = reduced ? 0 : this.shake * this.shake * 0.35, cp = Math.cos(this.pitch);
@@ -235,17 +253,28 @@ export class View {
 
   project(x, y, z) {
     const v = new THREE.Vector3(x, y, z).project(this.camera);
-    return { x: (v.x * 0.5 + 0.5) * innerWidth, y: (0.5 - v.y * 0.5) * innerHeight };
+    return { x: (v.x * 0.5 + 0.5) * this.w, y: (0.5 - v.y * 0.5) * this.h };
   }
 
   pick(px, py) {
-    this.ray.setFromCamera({ x: (px / innerWidth) * 2 - 1, y: 1 - (py / innerHeight) * 2 }, this.camera);
+    this.ray.setFromCamera({ x: (px / this.w) * 2 - 1, y: 1 - (py / this.h) * 2 }, this.camera);
     // Instance bounds go stale as bodies move, so drop them before testing.
     this.bricks.mesh.boundingSphere = this.cubes.mesh.boundingSphere = null;
     const hits = this.ray.intersectObjects([this.bricks.mesh, this.cubes.mesh]);
     if (hits.length) return { id: (hits[0].object === this.bricks.mesh ? this.bricks : this.cubes).ids[hits[0].instanceId], point: hits[0].point };
     const o = this.ray.ray.origin, d = this.ray.ray.direction;
     return d.y < 0 ? { id: 0, point: o.clone().addScaledVector(d, -o.y / d.y) } : null;
+  }
+
+  // Fingers are blunt: if the exact spot is no use, try a ring of spots around it.
+  pickNear(px, py, wanted) {
+    const first = this.pick(px, py);
+    if (wanted(first)) return first;
+    for (const r of [9, 18]) for (let a = 0; a < 8; a++) {
+      const hit = this.pick(px + Math.cos(a * 0.785) * r, py + Math.sin(a * 0.785) * r);
+      if (wanted(hit)) return hit;
+    }
+    return first;
   }
 
   burst(at, color, count, speed) {

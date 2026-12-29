@@ -66,8 +66,8 @@ function hud() {
   if (note && performance.now() > note.until) note = null;
   const pulledFar = sim.grab && Math.abs(sim.grab.moved) > 0.8;
   set($('hint'), note?.text ?? {
-    pull: sim.grab ? (pulledFar ? 'Keep going, almost out' : sim.grab.strain > 0.75 ? 'Tight one. Pull harder, or let go and try another' : 'Slide it out') : 'Drag any brick below the roof to pull it out',
-    drop: 'Drag the piece to aim. Tap a tower to send it there.',
+    pull: sim.grab ? (pulledFar ? 'Keep going, almost out' : sim.grab.strain > 0.75 ? 'Tight one. Pull harder or let go' : 'Slide it out') : 'Drag out a brick, not the roof',
+    drop: 'Drag to aim. Tap a tower to switch.',
     settle: 'Hold your breath',
     over: 'There goes the street',
   }[sim.phase]);
@@ -93,7 +93,7 @@ function start() {
   for (const id of ['score', 'side', 'low']) $(id).hidden = false;
 }
 $('play').addEventListener('click', start);
-$('sound').addEventListener('click', () => { const on = audio.toggle(); $('sound').textContent = on ? 'Sound on' : 'Sound off'; $('sound').ariaPressed = String(on); });
+$('sound').addEventListener('click', () => { const on = audio.toggle(); $('sound').ariaPressed = String(on); });
 $('turn').addEventListener('click', () => sim.turnPiece(false));
 $('tip').addEventListener('click', () => sim.turnPiece(true));
 $('drop').addEventListener('click', () => sim.dropPiece());
@@ -136,7 +136,7 @@ canvas.addEventListener('pointerdown', (e) => {
     const p = sim.piece, at = { x: p.tower.x, y: p.y, z: p.tower.z };
     Object.assign(drag, { mode: 'aim', gx: p.gx, gz: p.gz, ax: onScreen(at, { x: 1, z: 0 }), az: onScreen(at, { x: 0, z: 1 }), dx: 0, dz: 0 });
   } else if (sim.phase === 'pull') {
-    const item = sim.items.get(view.pick(e.clientX, e.clientY)?.id);
+    const item = sim.items.get(view.pickNear(e.clientX, e.clientY, (hit) => sim.canPull(sim.items.get(hit?.id)))?.id);
     if (item && sim.startPull(item)) {
       const v = onScreen(sim.grab.from, sim.grab.axis), l = Math.max(Math.hypot(v.x, v.y), 1), k = Math.max(l, 24);
       Object.assign(drag, { mode: 'pull', ux: v.x / l / k, uy: v.y / l / k });
@@ -205,29 +205,39 @@ addEventListener('keydown', (e) => {
   act();
 });
 
+// Let go when the app goes to the background, and wake the sound on return.
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { sim.endPull(); drag = null; pointers.clear(); } else if (playing) audio.unlock();
+});
+canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+
 // ---- loop --------------------------------------------------------------
 
-const at = new THREE.Vector3();
+const at = new THREE.Vector3(), none = { top: 0, bottom: 0 };
 function framing() {
-  if (!playing) return [at.set(0, sim.phase === 'over' ? 1 : 2.2, 0), 13, 15];
+  if (!playing) return [at.set(0, sim.phase === 'over' ? 1 : 3.2, 0), 13, 15, view.h > 480 ? { top: 0, bottom: view.h * 0.3 } : none];
+  const side = view.h <= 480;      // a phone on its side
   const t = sim.piece?.tower ?? sim.towers[focus], h = Math.max(t.height, 3);
   if (sim.phase === 'drop') {
-    const top = Math.max(sim.piece.y + 1.5, h + 4), low = h - 5;
-    return [at.set(t.x, (top + low) / 2 - 1.9, t.z), top - low + 5, 8.5];
+    const top = Math.max(sim.piece.y + 1.5, h + 3), low = h - 3.5;
+    return [at.set(t.x, (top + low) / 2, t.z), top - low + 1, 7.5, side ? { top: 0, bottom: 46 } : { top: 88, bottom: 128 }];
   }
-  return [at.set(t.x, h / 2 - 0.4, t.z), h + 5.5, 9];
+  return [at.set(t.x, h / 2, t.z), h + 2.6, 7, side ? { top: 0, bottom: 46 } : { top: 72, bottom: 64 }];
 }
 
 function frame(now) {
   requestAnimationFrame(frame);
+  view.adapt(now - last);
   const dt = Math.min(0.05, (now - last) / 1000);
   last = now;
   slow = Math.max(0, slow - dt);
   clock += dt * (slow > 0 ? 0.3 : 1);
+  const began = performance.now();
   while (clock >= DT) {
     clock -= DT;
     for (const i of sim.items.values()) i.prev = { p: i.body.translation(), r: i.body.rotation() };
     sim.step();
+    if (performance.now() - began > 20) clock = 0;   // too slow to catch up: run slower, never freeze
   }
   if (!playing && !reduced) view.yaw += dt * 0.12;
   if (playing) hud();

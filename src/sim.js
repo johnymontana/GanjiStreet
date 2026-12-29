@@ -222,7 +222,7 @@ export class Sim {
     this.on('spawn', { type });
   }
 
-  hoverHeight(t) { return Math.max(t.height, t.settled) + 6; }
+  hoverHeight(t) { return Math.max(t.height, t.settled) + 5; }
 
   // Keep the piece over its tower, with at most one cell hanging past the edge.
   fit() {

@@ -20,7 +20,7 @@ About three in four floors have one slightly thin brick. It carries no weight an
 | --- | --- | --- |
 | Pull a brick | Drag it | |
 | Aim the piece | Drag it | Arrow keys |
-| Turn, tip over, drop | Buttons | R, T, Space |
+| Turn, tip, drop | Buttons | R, T, Space |
 | Pick a tower | Tap it, or tap the map | 1 to 4 |
 | Look around | Drag the background, pinch or scroll | Q, E |
 
@@ -32,6 +32,8 @@ There is no build step, but the page uses JavaScript modules, so serve the folde
 npm start
 npm test
 ```
+
+It is built for phones, upright or on their side: touches near a brick count, and slow devices draw fewer pixels to stay smooth.
 
 `src/sim.js` holds the rules and physics and also runs in Node, which is how the tests play whole games. `src/scene.js` draws, `src/main.js` handles input, and `src/audio.js` makes the sounds.
 
