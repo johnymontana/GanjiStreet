@@ -1,231 +1,77 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-<title>Ganji Street</title>
-    <script src="libs/three.min.js"></script>
-    <script src="libs/RequestAnimationFrame.js"></script>
-    <script>
-
-    var renderer = null,
-        scene = null,
-        camera = null,
-        cube = null,
-        cube2 = null,
-        animating = false;
-
-    function onLoad()
-    {
-        // Grab our container div
-        var container = document.getElementById("container");
-        // Create the Three.js renderer, add it to our div
-        renderer = new THREE.WebGLRenderer({antialias: true});
-        renderer.setSize(container.offsetWidth, container.offsetHeight);
-        container.appendChild( renderer.domElement );
-        // Create a new Three.js scene
-        scene = new THREE.Scene();
-        // Create a camera and add it to the scene
-        camera = new THREE.PerspectiveCamera( 45,
-            container.offsetWidth / container.offsetHeight, 1, 4000 );
-        camera.position.set( 5, 3, 20 );
-        
-        var light = new THREE.DirectionalLight(0xffffff, 1.5);
-        light.position.set(0, 0, 1);
-
-        
-        scene.add( light );
-        
-        // Now, create a rectangle and add it to the scene
-        var geometry = new THREE.CubeGeometry(1, 1, 3);
-        //var geometry2 = new THREE.CubeGeometry(1, 1, 2.5);
-
-        //var mesh = new THREE.Mesh( geometry,
-        //    new THREE.MeshBasicMaterial( ) );
-        var i = 0;
-        var rows = 7;
-
-        for (i=0; i<rows; i++)
-        {
-        
-        cube = new THREE.Mesh(geometry);
-        cube2 = new THREE.Mesh(geometry);
-        cube3 = new THREE.Mesh(geometry);
-        cube2.position.x += 1
-        cube3.position.x += 2
-        cube.position.y += i
-        cube2.position.y += i
-        cube3.position.y += i
-
-        if (i%2==0)
-        {
-            cube.rotation.y = Math.PI / 2;
-            cube.position.z -= 1;
-            cube.position.x += 1;
-            cube2.rotation.y = Math.PI / 2;
-            cube3.rotation.y = Math.PI / 2;
-            cube3.position.z += 1;
-            cube3.position.x -= 1;
-
-        }
-        
-        //cube.rotation.x = Math.PI / 5;
-        //cube.rotation.y = Math.PI / 5;
-        //cube2.rotation.x = Math.PI / 5;
-        //cube2.rotation.y = Math.PI / 5;
-        
-       // cube2.position.x += 1;
-        
-        
-        scene.add( cube );
-        scene.add(cube2);
-        scene.add(cube3);
-
-        }
-// Render it
-        for (i=0; i<rows; i++)
-        {
-        
-        cube = new THREE.Mesh(geometry);
-        cube.position.x += 5
-        cube2 = new THREE.Mesh(geometry);
-        cube3 = new THREE.Mesh(geometry);
-        cube2.position.x += 6
-        cube3.position.x += 7
-        cube.position.y += i
-        cube2.position.y += i
-        cube3.position.y += i
-
-        if (i%2==0)
-        {
-            cube.rotation.y = Math.PI / 2;
-            cube.position.z -= 1;
-            cube.position.x += 1;
-            cube2.rotation.y = Math.PI / 2;
-            cube3.rotation.y = Math.PI / 2;
-            cube3.position.z += 1;
-            cube3.position.x -= 1;
-
-        }
-        
-        //cube.rotation.x = Math.PI / 5;
-        //cube.rotation.y = Math.PI / 5;
-        //cube2.rotation.x = Math.PI / 5;
-        //cube2.rotation.y = Math.PI / 5;
-        
-       // cube2.position.x += 1;
-        
-        
-        scene.add( cube );
-        scene.add(cube2);
-        scene.add(cube3);
-
-        }
-
-     for (i=0; i<rows; i++)
-        {
-        
-        cube = new THREE.Mesh(geometry);
-        cube.position.x += 5
-        cube.position.z += 5
-        cube2 = new THREE.Mesh(geometry);
-        cube3 = new THREE.Mesh(geometry);
-        cube2.position.x += 6
-        cube2.position.z += 5
-        cube3.position.x += 7
-        cube3.position.z += 5
-        cube.position.y += i
-        cube2.position.y += i
-        cube3.position.y += i
-
-        if (i%2==0)
-        {
-            cube.rotation.y = Math.PI / 2;
-            cube.position.z -= 1;
-            cube.position.x += 1;
-            cube2.rotation.y = Math.PI / 2;
-            cube3.rotation.y = Math.PI / 2;
-            cube3.position.z += 1;
-            cube3.position.x -= 1;
-
-        }
-        
-        //cube.rotation.x = Math.PI / 5;
-        //cube.rotation.y = Math.PI / 5;
-        //cube2.rotation.x = Math.PI / 5;
-        //cube2.rotation.y = Math.PI / 5;
-        
-       // cube2.position.x += 1;
-        
-        
-        scene.add( cube );
-        scene.add(cube2);
-        scene.add(cube3);
-
-        }
-    for (i=0; i<rows; i++)
-        {
-        
-        cube = new THREE.Mesh(geometry);
-        cube2 = new THREE.Mesh(geometry);
-        cube3 = new THREE.Mesh(geometry);
-        cube2.position.x += 1
-        cube3.position.x += 2
-        cube.position.y += i
-        cube2.position.y += i
-        cube3.position.y += i
-        cube.position.z += 5
-        cube2.position.z += 5
-        cube3.position.z += 5
-        if (i%2==0)
-        {
-            cube.rotation.y = Math.PI / 2;
-            cube.position.z -= 1;
-            cube.position.x += 1;
-            cube2.rotation.y = Math.PI / 2;
-            cube3.rotation.y = Math.PI / 2;
-            cube3.position.z += 1;
-            cube3.position.x -= 1;
-
-        }
-        
-        //cube.rotation.x = Math.PI / 5;
-        //cube.rotation.y = Math.PI / 5;
-        //cube2.rotation.x = Math.PI / 5;
-        //cube2.rotation.y = Math.PI / 5;
-        
-       // cube2.position.x += 1;
-        
-        
-        scene.add( cube );
-        scene.add(cube2);
-        scene.add(cube3);
-
-        }
-
-//renderer.render( scene, camera );
-        run();
-    }
-
-    function run()
-    {
-        renderer.render (scene, camera);
-       // cube.rotation.y -= 0.01;
-       // cube2.rotation.y -= 0.01;
-        var x = camera.position.x;
-        var z = camera.position.z;
-        var theta = 0.01;
-        camera.position.x = x * Math.cos(theta) + z * Math.sin(theta);
-        camera.position.z = z * Math.cos(theta) - x * Math.sin(theta);
-        camera.lookAt( new THREE.Vector3(0, 0, 0) );
-
-       // camera.rotation.y += 0.01;
-        theta +=1;
-        requestAnimationFrame(run);
-    }
-    </script>
+<meta charset="utf-8">
+<title>GanjiStreet</title>
+<meta name="claude:search" content="GanjiStreet is a 3D browser game that crosses Jenga with Tetris. Pull a brick out of one of four wobbling towers, then steer the falling tetromino it turns into onto a roof. Real rigid-body physics decides what falls. Neon-edged towers stand on a night street. Also known as a stacking, block-pulling or tower collapse game.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#050609">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&family=Tilt+Neon&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#f4f6fb;--dim:#a9b1c4;--panel:#10131ce0;--line:#ffffff26;--cyan:#25d9f5;--pink:#ff4d8d;--yellow:#ffd52e}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden;background:#050609;color:var(--ink);font:16px/1.4 Outfit,system-ui,sans-serif;overscroll-behavior:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+button{font:600 16px/1 Outfit,system-ui,sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:12px;min-height:44px;padding:0 16px;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+button:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+button:active{transform:translateY(1px)}
+[hidden]{display:none!important}
+.hud{position:fixed;pointer-events:none}
+.hud button{pointer-events:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
 </head>
-<body onLoad="onLoad();">
-    <div id="container"
-        style="width:500px; height:500px; background-color:#000000">
-        </div>
-        </body>
-        </html>
+<body>
+<canvas id="view" aria-label="Four block towers on a street corner"></canvas>
+
+<style>
+#score{left:16px;top:12px;text-shadow:0 1px 8px #000}
+#score b{display:block;font-size:44px;line-height:1;font-variant-numeric:tabular-nums}
+#score span{color:var(--dim);font-size:14px}
+#side{right:12px;top:12px;display:grid;gap:8px;justify-items:end}
+#next{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 10px;display:flex;align-items:center;gap:10px;font-size:14px;color:var(--dim)}
+#lots{width:84px;height:84px;margin:18px 14px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#lots button{min-height:0;padding:0;border-radius:8px;font-size:16px;font-variant-numeric:tabular-nums}
+#lots button[aria-pressed=true]{border:2px solid var(--cyan)}
+#lots button:disabled{color:#ff6b7c;border-style:dashed;opacity:.8}
+#sound{position:fixed;left:16px;top:86px;width:104px;padding:0;font-size:14px;min-height:44px}
+#low{left:0;right:0;bottom:max(14px,env(safe-area-inset-bottom));display:grid;justify-items:center;gap:10px;padding:0 12px}
+#hint{margin:0;padding:8px 14px;border-radius:12px;background:var(--panel);text-align:center;text-wrap:balance}
+#keys{display:grid;grid-template-columns:1fr 1fr 1.5fr;gap:8px;width:min(420px,100%)}
+#keys button{min-height:54px;font-size:17px}
+#keys #drop{background:var(--yellow);color:#14120a;border:0}
+</style>
+<div class="hud" id="score" hidden><b id="points">0</b><span id="record"></span></div>
+<div class="hud" id="side" hidden>
+  <div id="next">Next <svg id="shape" width="48" height="26" aria-hidden="true"></svg></div>
+  <div id="lots" role="group" aria-label="Towers and their floors"></div>
+  <button id="sound" aria-pressed="true">Sound on</button>
+</div>
+<div class="hud" id="low" hidden>
+  <p id="hint" role="status"></p>
+  <div id="keys" hidden><button id="turn">Turn</button><button id="tip">Tip over</button><button id="drop">Drop</button></div>
+</div>
+
+<style>
+#cover{position:fixed;inset:0;display:grid;align-content:end;justify-items:center;text-align:center;padding:20px 20px max(36px,7vh);pointer-events:none;background:linear-gradient(#0000 35%,#050609d9 78%)}
+#cover>*{pointer-events:auto;margin:0}
+#cover h1{font:400 clamp(54px,15vw,112px)/.95 "Tilt Neon",Outfit,sans-serif;color:#fff;text-shadow:0 0 6px #ff4d8d,0 0 26px #ff4d8d,0 0 70px #ff4d8d99}
+#cover p{max-width:34em;margin:14px 0 20px;font-size:17px;text-wrap:balance}
+#play{min-height:56px;min-width:210px;font-size:20px;background:var(--cyan);color:#04161a;border:0}
+#play:disabled{background:#2a3a44;color:#c7d2da;cursor:default}
+</style>
+<main id="cover">
+  <h1 id="title">GanjiStreet</h1>
+  <p id="pitch">Pull a brick. It turns into a Tetris piece. Land it on a roof. Keep at least one of the four towers standing.</p>
+  <button id="play" disabled>Loading</button>
+</main>
+<script type="module">
+  import('./src/main.js').catch((error) => {
+    console.error(error);
+    document.getElementById('pitch').textContent = 'The game could not start here. It needs WebGL and WebAssembly, and must be served over http rather than opened as a file.';
+    document.getElementById('play').hidden = true;
+  });
+</script>
+</body>
+</html>
